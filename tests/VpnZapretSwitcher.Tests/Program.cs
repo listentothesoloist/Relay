@@ -1086,5 +1086,155 @@ await RunTest("GameWatcherService handles Vpn game rule (Zapret -> Vpn -> restor
     Assert(currentMode == OperatingMode.Zapret, "Should restore Zapret after debounce");
 });
 
+// 26. AppUpdater version parsing & normalization test
+await RunTest("AppUpdater.ParseVersion normalizes tags and build metadata", () =>
+{
+    Assert(AppUpdater.ParseVersion("v1.0.0") == new Version(1, 0, 0), "v1.0.0 parse mismatch");
+    Assert(AppUpdater.ParseVersion("1.0.0.0") == AppUpdater.ParseVersion("v1.0.0"), "1.0.0.0 must equal v1.0.0");
+    Assert(AppUpdater.ParseVersion("v1.0.1") > AppUpdater.ParseVersion("v1.0.0"), "v1.0.1 must be > v1.0.0");
+    Assert(AppUpdater.ParseVersion("v1.2.3+abcdef") == new Version(1, 2, 3), "build metadata strip failed");
+    Assert(AppUpdater.ParseVersion("v2.0") == new Version(2, 0, 0), "2-part version normalization failed");
+    Assert(AppUpdater.ParseVersion("v1.3.0-beta.1") == new Version(1, 3, 0), "prerelease strip failed");
+    return Task.CompletedTask;
+});
+
+// 27. AppUpdater.ParseReleaseJson test
+await RunTest("AppUpdater.ParseReleaseJson selects win-x64 zip and checksums.txt", () =>
+{
+    const string json = """
+        {
+          "tag_name": "v1.1.0",
+          "body": "## Changes\n- Added built-in auto-updater\n- Bug fixes",
+          "html_url": "https://github.com/listentothesoloist/Relay/releases/tag/v1.1.0",
+          "assets": [
+            {
+              "name": "Relay-v1.1.0-win-x64.zip",
+              "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.0/Relay-v1.1.0-win-x64.zip",
+              "size": 70000000
+            },
+            {
+              "name": "checksums.txt",
+              "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.0/checksums.txt",
+              "size": 90
+            }
+          ]
+        }
+        """;
+
+    var info = AppUpdater.ParseReleaseJson(json);
+    Assert(info.TagName == "v1.1.0", $"Unexpected tag: {info.TagName}");
+    Assert(info.Version == new Version(1, 1, 0), $"Unexpected version: {info.Version}");
+    Assert(info.AssetName == "Relay-v1.1.0-win-x64.zip", $"Unexpected asset: {info.AssetName}");
+    Assert(info.ChecksumsUrl is not null && info.ChecksumsUrl.EndsWith("/checksums.txt", StringComparison.Ordinal),
+        "checksums.txt URL missing");
+    Assert(AppUpdater.GetFirstReleaseNoteLine(info.ReleaseNotes) == "Changes",
+        $"Unexpected first note line: {AppUpdater.GetFirstReleaseNoteLine(info.ReleaseNotes)}");
+
+    bool rejectedHttp = false;
+    try
+    {
+        AppUpdater.ParseReleaseJson("""
+            {
+              "tag_name": "v1.2.0",
+              "assets": [
+                {
+                  "name": "Relay-v1.2.0-win-x64.zip",
+                  "browser_download_url": "http://insecure.example/Relay-v1.2.0-win-x64.zip"
+                }
+              ]
+            }
+            """);
+    }
+    catch (InvalidOperationException)
+    {
+        rejectedHttp = true;
+    }
+    Assert(rejectedHttp, "Non-HTTPS download URL must be rejected");
+    return Task.CompletedTask;
+});
+
+// 28. AppUpdater SHA-256 verification helpers test
+await RunTest("AppUpdater.ParseExpectedSha256 and ComputeSha256Hex verify hashes", () =>
+{
+    string tempDir = Path.Combine(Path.GetTempPath(), "relay_sha_test_" + Guid.NewGuid().ToString("N"));
+    string file = Path.Combine(tempDir, "Relay-v1.1.0-win-x64.zip");
+    try
+    {
+        Directory.CreateDirectory(tempDir);
+        File.WriteAllText(file, "relay-payload");
+        string actual = AppUpdater.ComputeSha256Hex(file);
+        Assert(actual.Length == 64, "SHA-256 hex must be 64 chars");
+
+        string checksums = $"{actual.ToUpperInvariant()}  Relay-v1.1.0-win-x64.zip\n0000000000000000000000000000000000000000000000000000000000000000 *other.zip\n";
+        string? parsed = AppUpdater.ParseExpectedSha256(checksums, "Relay-v1.1.0-win-x64.zip");
+        Assert(parsed == actual, $"Expected {actual}, got {parsed}");
+        Assert(AppUpdater.ParseExpectedSha256(checksums, "missing.zip") is null, "Missing asset should return null");
+    }
+    finally
+    {
+        try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
+    }
+    return Task.CompletedTask;
+});
+
+// 29. AppUpdater.ExtractRelayExeFromZip test
+await RunTest("AppUpdater.ExtractRelayExeFromZip extracts only Relay.exe", () =>
+{
+    string tempDir = Path.Combine(Path.GetTempPath(), "relay_zip_test_" + Guid.NewGuid().ToString("N"));
+    string zipPath = Path.Combine(tempDir, "Relay-v1.1.0-win-x64.zip");
+    string targetExe = Path.Combine(tempDir, "out", "Relay.exe");
+    try
+    {
+        Directory.CreateDirectory(tempDir);
+        using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+        {
+            using (var s = zip.CreateEntry("Relay.exe").Open())
+                s.Write(Encoding.ASCII.GetBytes("NEW_RELAY_EXE"));
+            using (var s = zip.CreateEntry("README.txt").Open())
+                s.Write(Encoding.ASCII.GetBytes("IGNORE_ME"));
+        }
+
+        AppUpdater.ExtractRelayExeFromZip(zipPath, targetExe);
+        Assert(File.Exists(targetExe) && File.ReadAllText(targetExe) == "NEW_RELAY_EXE", "Relay.exe extraction mismatch");
+        Assert(!File.Exists(Path.Combine(tempDir, "out", "README.txt")), "Extra files must not be extracted");
+    }
+    finally
+    {
+        try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
+    }
+    return Task.CompletedTask;
+});
+
+// 30. AppUpdater.ReplaceTargetExecutable and IsSafeStagingDirectory test
+await RunTest("AppUpdater replaces target exe and validates staging directory safety", () =>
+{
+    string tempDir = Path.Combine(Path.GetTempPath(), "relay_replace_test_" + Guid.NewGuid().ToString("N"));
+    string staged = Path.Combine(tempDir, "staged.exe");
+    string target = Path.Combine(tempDir, "Relay.exe");
+    try
+    {
+        Directory.CreateDirectory(tempDir);
+        File.WriteAllText(staged, "V2_BINARY");
+        File.WriteAllText(target, "V1_BINARY");
+
+        AppUpdater.ReplaceTargetExecutable(staged, target);
+        Assert(File.ReadAllText(target) == "V2_BINARY", "Target exe was not replaced");
+        Assert(!File.Exists(target + ".bak"), "Backup file should be cleaned up");
+        Assert(!File.Exists(target + ".new"), "Temp file should be cleaned up");
+
+        string safeDir = Path.Combine(AppUpdater.StagingRootDirectory, "abc123");
+        Assert(AppUpdater.IsSafeStagingDirectory(safeDir), "Child of staging root should be safe");
+        Assert(!AppUpdater.IsSafeStagingDirectory(AppUpdater.StagingRootDirectory), "Staging root itself must not be considered safe");
+        Assert(!AppUpdater.IsSafeStagingDirectory(@"C:\Windows\System32"), "Outside path must be rejected");
+        Assert(!AppUpdater.IsSafeStagingDirectory(Path.Combine(AppUpdater.StagingRootDirectory, "..", "other")),
+            "Traversal path must be rejected");
+    }
+    finally
+    {
+        try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
+    }
+    return Task.CompletedTask;
+});
+
 Console.WriteLine($"\nSummary: {passed} passed, {failed} failed.");
 return failed == 0 ? 0 : 1;

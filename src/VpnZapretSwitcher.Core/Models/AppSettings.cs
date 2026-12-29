@@ -21,5 +21,6 @@ public sealed class AppSettings
     public bool GlobalHotkeyEnabled { get; set; } = true;
     public bool FlushDnsOnSwitch { get; set; } = true;
     public bool ShowStatsOnHome { get; set; } = true;
+    public bool AutoCheckUpdates { get; set; } = true;
     public string Language { get; set; } = "ru";
 }

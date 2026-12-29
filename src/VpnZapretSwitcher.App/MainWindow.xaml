@@ -105,45 +105,107 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Conflict Alert Bar -->
-            <Border x:Name="ConflictBanner"
-                    Grid.Row="0"
-                    Visibility="Collapsed"
-                    Background="#2D2820"
-                    BorderBrush="#44D1B174"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Margin="26,20,26,0"
-                    Padding="14,11">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0"
-                               FontFamily="{StaticResource XboxIconFont}"
-                               Text="&#xE7BA;"
-                               FontSize="16"
-                               Foreground="{StaticResource XboxStatusWarnBrush}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,12,0" />
-                    <TextBlock x:Name="ConflictText"
-                               Grid.Column="1"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap"
-                               FontSize="12.5"
-                               Foreground="{StaticResource XboxTextPrimaryBrush}"
-                               Text="{DynamicResource Conflict_Default}" />
-                    <Button x:Name="StopOfficialAmneziaBtn"
-                            Grid.Column="2"
-                            Style="{StaticResource XboxSecondaryButton}"
-                            Content="{DynamicResource Conflict_Stop}"
-                            Height="34"
-                            Margin="12,0,0,0"
-                            Click="StopOfficialAmnezia_Click" />
-                </Grid>
-            </Border>
+            <!-- Top Alert Bars -->
+            <StackPanel Grid.Row="0">
+                <!-- Conflict Alert Bar -->
+                <Border x:Name="ConflictBanner"
+                        Visibility="Collapsed"
+                        Background="#2D2820"
+                        BorderBrush="#44D1B174"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Margin="26,20,26,0"
+                        Padding="14,11">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   FontFamily="{StaticResource XboxIconFont}"
+                                   Text="&#xE7BA;"
+                                   FontSize="16"
+                                   Foreground="{StaticResource XboxStatusWarnBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0" />
+                        <TextBlock x:Name="ConflictText"
+                                   Grid.Column="1"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource XboxTextPrimaryBrush}"
+                                   Text="{DynamicResource Conflict_Default}" />
+                        <Button x:Name="StopOfficialAmneziaBtn"
+                                Grid.Column="2"
+                                Style="{StaticResource XboxSecondaryButton}"
+                                Content="{DynamicResource Conflict_Stop}"
+                                Height="34"
+                                Margin="12,0,0,0"
+                                Click="StopOfficialAmnezia_Click" />
+                    </Grid>
+                </Border>
+
+                <!-- Update Alert Bar -->
+                <Border x:Name="UpdateBanner"
+                        Visibility="Collapsed"
+                        Background="#1E252B"
+                        BorderBrush="#38E9ECF0"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Margin="26,14,26,0"
+                        Padding="14,11">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   FontFamily="{StaticResource XboxIconFont}"
+                                   Text="&#xE896;"
+                                   FontSize="16"
+                                   Foreground="{StaticResource XboxTextPrimaryBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,12,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="UpdateBannerTitle"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource XboxTextPrimaryBrush}" />
+                            <TextBlock x:Name="UpdateBannerSubtitle"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource XboxTextSecondaryBrush}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnUpdateGitHub"
+                                    Style="{StaticResource XboxSecondaryButton}"
+                                    Content="{DynamicResource Update_ReleaseNotesButton}"
+                                    Height="32"
+                                    Margin="0,0,8,0"
+                                    Click="OpenUpdateReleaseNotes_Click" />
+                            <Button x:Name="BtnUpdateInstall"
+                                    Style="{StaticResource XboxPrimaryButton}"
+                                    Content="{DynamicResource Update_InstallButton}"
+                                    Height="32"
+                                    Margin="0,0,6,0"
+                                    Click="InstallUpdate_Click" />
+                            <Button x:Name="BtnUpdateDismiss"
+                                    Style="{StaticResource XboxSubtleButton}"
+                                    Width="32" Height="32" Padding="0"
+                                    Click="DismissUpdateBanner_Click">
+                                <TextBlock FontFamily="{StaticResource XboxIconFont}"
+                                           Text="&#xE711;"
+                                           FontSize="11"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
 
             <!-- PAGE 1: ГЛАВНАЯ -->
             <ScrollViewer x:Name="PageHome" Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -686,7 +748,7 @@
                         </Grid>
                     </Border>
 
-                    <Border Style="{StaticResource XboxBentoCardStyle}">
+                    <Border Style="{StaticResource XboxBentoCardStyle}" Margin="0,0,0,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -696,6 +758,48 @@
                             <TextBlock Grid.Column="0" FontFamily="{StaticResource XboxIconFont}" Text="&#xE9D2;" FontSize="17" Foreground="{StaticResource XboxTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
                             <TextBlock Grid.Column="1" Text="{DynamicResource Settings_ShowStats}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <CheckBox x:Name="ShowStatsCheck" Grid.Column="2" Style="{StaticResource XboxToggleSwitch}" Checked="AppSettings_Changed" Unchecked="AppSettings_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource XboxBentoCardStyle}" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontFamily="{StaticResource XboxIconFont}" Text="&#xE895;" FontSize="17" Foreground="{StaticResource XboxTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource Settings_AutoCheckUpdates}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <CheckBox x:Name="AutoCheckUpdatesCheck" Grid.Column="2" Style="{StaticResource XboxToggleSwitch}" Checked="AppSettings_Changed" Unchecked="AppSettings_Changed" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource XboxBentoCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontFamily="{StaticResource XboxIconFont}" Text="&#xE896;" FontSize="17" Foreground="{StaticResource XboxTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock x:Name="CurrentVersionText" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock x:Name="UpdateStatusText" FontSize="12" Foreground="{StaticResource XboxTextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnCheckUpdates"
+                                        Style="{StaticResource XboxSecondaryButton}"
+                                        Content="{DynamicResource Settings_CheckUpdates}"
+                                        Height="34"
+                                        Click="CheckUpdates_Click" />
+                                <Button x:Name="BtnSettingsInstallUpdate"
+                                        Style="{StaticResource XboxPrimaryButton}"
+                                        Content="{DynamicResource Update_InstallButton}"
+                                        Visibility="Collapsed"
+                                        Height="34"
+                                        Margin="8,0,0,0"
+                                        Click="InstallUpdate_Click" />
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </StackPanel>

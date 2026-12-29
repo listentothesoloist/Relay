@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Threading;
@@ -125,6 +127,11 @@ public partial class App : System.Windows.Application
         {
             await _orchestrator.SwitchToAsync(_orchestrator.Settings.StartupMode, Loc.Get("Source_Startup"));
         }
+
+        if (_orchestrator.Settings.AutoCheckUpdates)
+        {
+            _mainWindow.ScheduleStartupUpdateCheck();
+        }
     }
 
     public void ApplyLanguage()
@@ -188,6 +195,69 @@ public partial class App : System.Windows.Application
             _showWindowEvent?.Dispose();
             _singleInstanceMutex?.Dispose();
             Shutdown();
+        }
+    }
+
+    public async Task ExitAndApplyUpdateAsync(string stagedExePath, string stagingDir)
+    {
+        if (_isShuttingDown) return;
+        _isShuttingDown = true;
+
+        string? targetExePath = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(targetExePath)
+            || Path.GetFileName(targetExePath).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            _isShuttingDown = false;
+            throw new InvalidOperationException("Self-replacement is unavailable when running via dotnet.");
+        }
+
+        bool helperStarted = false;
+        try
+        {
+            _gameWatcher?.Dispose();
+            _ipcCts?.Cancel();
+
+            if (_orchestrator is not null)
+            {
+                await _orchestrator.SwitchToAsync(OperatingMode.Off, Loc.Get("Source_Update"));
+                _orchestrator.Dispose();
+                _orchestrator = null;
+            }
+        }
+        catch
+        {
+            // Continue with update launch even if tunnel shutdown hits a non-fatal error
+        }
+        finally
+        {
+            _hotkeyManager?.Dispose();
+            _trayIcon?.Dispose();
+            _showWindowEvent?.Dispose();
+            _singleInstanceMutex?.Dispose();
+        }
+
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = stagedExePath,
+                UseShellExecute = false,
+                WorkingDirectory = stagingDir
+            };
+            psi.ArgumentList.Add("--apply-update");
+            psi.ArgumentList.Add(Environment.ProcessId.ToString());
+            psi.ArgumentList.Add(targetExePath);
+            psi.ArgumentList.Add(stagingDir);
+            Process.Start(psi);
+            helperStarted = true;
+        }
+        finally
+        {
+            Shutdown();
+            if (helperStarted)
+            {
+                Environment.Exit(0);
+            }
         }
     }
 

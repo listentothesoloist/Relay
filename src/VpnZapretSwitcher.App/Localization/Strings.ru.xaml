@@ -96,7 +96,29 @@
     <sys:String x:Key="Settings_Hotkey">Горячая клавиша Ctrl+Alt+V</sys:String>
     <sys:String x:Key="Settings_FlushDns">Сброс DNS при переключении</sys:String>
     <sys:String x:Key="Settings_ShowStats">Показывать статистику на главной</sys:String>
+    <sys:String x:Key="Settings_AutoCheckUpdates">Проверять обновления при запуске</sys:String>
+    <sys:String x:Key="Settings_UpdatesTitle">Обновление Relay</sys:String>
+    <sys:String x:Key="Settings_VersionLabel">Версия {0}</sys:String>
+    <sys:String x:Key="Settings_CheckUpdates">Проверить</sys:String>
+    <sys:String x:Key="Settings_CheckingUpdates">Проверка обновлений...</sys:String>
+    <sys:String x:Key="Settings_UpToDate">Установлена актуальная версия</sys:String>
+    <sys:String x:Key="Settings_NoReleases">Опубликованных релизов пока нет</sys:String>
+    <sys:String x:Key="Settings_UpdateAvailable">Доступна версия {0}</sys:String>
+    <sys:String x:Key="Settings_UpdateCheckError">Не удалось проверить обновления</sys:String>
     <sys:String x:Key="Settings_AutostartErrorTitle">Ошибка автозапуска</sys:String>
+
+    <!-- Updates -->
+    <sys:String x:Key="Update_BannerTitle">Доступно обновление {0}</sys:String>
+    <sys:String x:Key="Update_BannerSubtitleDefault">Нажмите «Обновить» для автоматической установки.</sys:String>
+    <sys:String x:Key="Update_InstallButton">Обновить</sys:String>
+    <sys:String x:Key="Update_ReleaseNotesButton">GitHub</sys:String>
+    <sys:String x:Key="Update_Downloading">Скачивание {0}</sys:String>
+    <sys:String x:Key="Update_Verifying">Проверка SHA-256...</sys:String>
+    <sys:String x:Key="Update_Extracting">Распаковка обновления...</sys:String>
+    <sys:String x:Key="Update_Restarting">Отключение туннелей и перезапуск...</sys:String>
+    <sys:String x:Key="Update_ErrorTitle">Ошибка обновления</sys:String>
+    <sys:String x:Key="Update_ErrorMsg">Не удалось установить обновление:&#x0a;{0}&#x0a;&#x0a;Вы можете скачать релиз вручную со страницы GitHub.</sys:String>
+    <sys:String x:Key="Update_DevModeMsg">Автозамена недоступна при запуске через dotnet. Откроется страница релизов на GitHub.</sys:String>
 
     <!-- Tray & notifications -->
     <sys:String x:Key="Tray_Open">Открыть</sys:String>
@@ -115,6 +137,7 @@
     <sys:String x:Key="Source_Tray">трей</sys:String>
     <sys:String x:Key="Source_Startup">автозапуск</sys:String>
     <sys:String x:Key="Source_Exit">выход из приложения</sys:String>
+    <sys:String x:Key="Source_Update">обновление приложения</sys:String>
 
     <!-- Dialogs -->
     <sys:String x:Key="Import_Title">Импорт профиля</sys:String>
@@ -151,5 +174,12 @@
     <sys:String x:Key="Log_ZapretCancelled">Скачивание Zapret отменено.</sys:String>
     <sys:String x:Key="Log_ZapretError">Ошибка скачивания Zapret: {0}</sys:String>
     <sys:String x:Key="Log_UnhandledUi">Необработанная ошибка UI: {0}</sys:String>
+    <sys:String x:Key="Log_UpdateAvailable">Доступно обновление Relay: {0} (текущая {1}).</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">Обновлений Relay не найдено (текущая {0}).</sys:String>
+    <sys:String x:Key="Log_UpdateCheckFailed">Ошибка проверки обновлений: {0}</sys:String>
+    <sys:String x:Key="Log_UpdateDownloading">Скачивание обновления Relay {0}...</sys:String>
+    <sys:String x:Key="Log_UpdateApplying">Обновление {0} проверено (SHA-256: {1}). Перезапуск для установки...</sys:String>
+    <sys:String x:Key="Log_UpdateCancelled">Загрузка обновления отменена.</sys:String>
+    <sys:String x:Key="Log_UpdateFailed">Ошибка обновления Relay: {0}</sys:String>
 
 </ResourceDictionary>

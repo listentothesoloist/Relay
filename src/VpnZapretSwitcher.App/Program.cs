@@ -13,6 +13,23 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length >= 4 && args[0].Equals("--apply-update", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!int.TryParse(args[1], out int oldPid))
+                oldPid = 0;
+            return AppUpdater.RunApplyUpdateHelper(oldPid, args[2], args[3]);
+        }
+
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals("--cleanup-update", StringComparison.OrdinalIgnoreCase))
+            {
+                string stagingDir = args[i + 1];
+                _ = Task.Run(() => AppUpdater.CleanupStagingDirectoryAsync(stagingDir, Environment.ProcessPath));
+                break;
+            }
+        }
+
         if (args.Length >= 4 && args[0].Equals("--tunnel-service", StringComparison.OrdinalIgnoreCase))
         {
             return TunnelServiceHost.Run(args[1], args[2], args[3]);

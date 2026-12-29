@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -33,6 +34,11 @@ public partial class MainWindow : Window
     private GameWatcherService? _gameWatcher;
     private CancellationTokenSource? _singBoxDownloadCts;
     private CancellationTokenSource? _zapretDownloadCts;
+    private CancellationTokenSource? _updateDownloadCts;
+    private AppReleaseInfo? _availableUpdate;
+    private bool _isCheckingUpdates;
+    private string? _updateStatusKey;
+    private string? _updateStatusArg;
     private IReadOnlyList<string> _lastDetectedGames = [];
     private bool _suppressUiEvents;
     private bool _allowClose;
@@ -57,6 +63,7 @@ public partial class MainWindow : Window
         PopulateStartupModeCombo();
         PopulateGameRuleActionCombo();
         RefreshSettingsUi();
+        RefreshUpdateUi();
         UpdateModeVisuals(_orchestrator.State, _orchestrator.ActiveMode, _orchestrator.LastError);
         RefreshConflictBanner();
 
@@ -165,6 +172,7 @@ public partial class MainWindow : Window
                 HotkeyCheck.IsChecked = s.GlobalHotkeyEnabled;
                 FlushDnsCheck.IsChecked = s.FlushDnsOnSwitch;
                 ShowStatsCheck.IsChecked = s.ShowStatsOnHome;
+                AutoCheckUpdatesCheck.IsChecked = s.AutoCheckUpdates;
 
                 StartupModeCombo.SelectedValue = s.StartupMode;
                 LanguageCombo.SelectedValue = AppLanguage.Normalize(s.Language);
@@ -1404,6 +1412,7 @@ public partial class MainWindow : Window
             PopulateStartupModeCombo();
             PopulateGameRuleActionCombo();
             RefreshSettingsUi();
+            RefreshUpdateUi();
             UpdateModeVisuals(_orchestrator.State, _orchestrator.ActiveMode, _orchestrator.LastError);
             UpdateGameBadge(animate: false);
         }
@@ -1455,6 +1464,7 @@ public partial class MainWindow : Window
         _orchestrator.Settings.StartMinimized = StartMinimizedCheck.IsChecked == true;
         _orchestrator.Settings.FlushDnsOnSwitch = FlushDnsCheck.IsChecked == true;
         _orchestrator.Settings.ShowStatsOnHome = ShowStatsCheck.IsChecked == true;
+        _orchestrator.Settings.AutoCheckUpdates = AutoCheckUpdatesCheck.IsChecked == true;
         _orchestrator.SaveSettings();
 
         if (!_orchestrator.Settings.ShowStatsOnHome)
@@ -1488,6 +1498,274 @@ public partial class MainWindow : Window
             _logUpdatePending = false;
         }
         LogTextBox.Clear();
+    }
+
+    // --- App Auto-Update ---
+
+    public void ScheduleStartupUpdateCheck()
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3000).ConfigureAwait(false);
+            await Dispatcher.InvokeAsync(() => CheckForUpdatesAsync(userInitiated: false));
+        });
+    }
+
+    private void RefreshUpdateUi()
+    {
+        var current = AppUpdater.GetCurrentAppVersion();
+        CurrentVersionText.Text = $"Relay — {Loc.Format("Settings_VersionLabel", $"v{current}")}";
+
+        if (_updateDownloadCts is null)
+        {
+            BtnUpdateInstall.Content = Loc.Get("Update_InstallButton");
+            BtnSettingsInstallUpdate.Content = Loc.Get("Update_InstallButton");
+        }
+
+        if (_availableUpdate is not null)
+        {
+            UpdateBannerTitle.Text = Loc.Format("Update_BannerTitle", _availableUpdate.TagName);
+            if (_updateDownloadCts is null)
+            {
+                string summary = AppUpdater.GetFirstReleaseNoteLine(_availableUpdate.ReleaseNotes);
+                UpdateBannerSubtitle.Text = string.IsNullOrWhiteSpace(summary)
+                    ? Loc.Get("Update_BannerSubtitleDefault")
+                    : summary;
+            }
+            BtnSettingsInstallUpdate.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            BtnSettingsInstallUpdate.Visibility = Visibility.Collapsed;
+        }
+
+        if (_updateDownloadCts is null && !string.IsNullOrWhiteSpace(_updateStatusKey))
+        {
+            UpdateStatusText.Text = _updateStatusArg is not null
+                ? Loc.Format(_updateStatusKey, _updateStatusArg)
+                : Loc.Get(_updateStatusKey);
+        }
+        else if (_updateDownloadCts is null && string.IsNullOrWhiteSpace(UpdateStatusText.Text))
+        {
+            UpdateStatusText.Text = Loc.Get("Settings_UpdatesTitle");
+        }
+    }
+
+    private void SetUpdateStatus(string key, string? arg = null, string brushKey = "XboxTextMutedBrush")
+    {
+        _updateStatusKey = key;
+        _updateStatusArg = arg;
+        UpdateStatusText.Text = arg is not null ? Loc.Format(key, arg) : Loc.Get(key);
+        UpdateStatusText.SetResourceReference(ForegroundProperty, brushKey);
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        await CheckForUpdatesAsync(userInitiated: true);
+    }
+
+    private async Task CheckForUpdatesAsync(bool userInitiated)
+    {
+        if (_isCheckingUpdates || _updateDownloadCts is not null) return;
+
+        _isCheckingUpdates = true;
+        BtnCheckUpdates.IsEnabled = false;
+        if (userInitiated)
+        {
+            SetUpdateStatus("Settings_CheckingUpdates");
+        }
+
+        try
+        {
+            var current = AppUpdater.GetCurrentAppVersion();
+            var result = await AppUpdater.CheckForUpdateAsync(current);
+
+            if (result.IsUpdateAvailable && result.LatestRelease is not null)
+            {
+                _availableUpdate = result.LatestRelease;
+                bool wasVisible = UpdateBanner.Visibility == Visibility.Visible;
+                UpdateBanner.Visibility = Visibility.Visible;
+                SetUpdateStatus("Settings_UpdateAvailable", _availableUpdate.TagName, "XboxStatusOkBrush");
+                RefreshUpdateUi();
+                if (!wasVisible)
+                {
+                    AnimateFadeSlide(UpdateBanner, fromY: -8, durationMs: 200);
+                }
+                _orchestrator.Log(LogLevel.Info, Loc.Format("Log_UpdateAvailable", _availableUpdate.TagName, $"v{current}"));
+            }
+            else if (result.LatestRelease is null)
+            {
+                _availableUpdate = null;
+                UpdateBanner.Visibility = Visibility.Collapsed;
+                RefreshUpdateUi();
+                SetUpdateStatus("Settings_NoReleases");
+                if (userInitiated)
+                {
+                    _orchestrator.Log(LogLevel.Info, Loc.Format("Log_UpdateUpToDate", $"v{current}"));
+                }
+            }
+            else
+            {
+                _availableUpdate = null;
+                UpdateBanner.Visibility = Visibility.Collapsed;
+                RefreshUpdateUi();
+                SetUpdateStatus("Settings_UpToDate", brushKey: "XboxStatusOkBrush");
+                if (userInitiated)
+                {
+                    _orchestrator.Log(LogLevel.Info, Loc.Format("Log_UpdateUpToDate", $"v{current}"));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _orchestrator.Log(userInitiated ? LogLevel.Warn : LogLevel.Info,
+                Loc.Format("Log_UpdateCheckFailed", ex.Message));
+            if (userInitiated)
+            {
+                SetUpdateStatus("Settings_UpdateCheckError", brushKey: "XboxStatusErrBrush");
+            }
+        }
+        finally
+        {
+            _isCheckingUpdates = false;
+            BtnCheckUpdates.IsEnabled = true;
+        }
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_updateDownloadCts is not null)
+        {
+            _updateDownloadCts.Cancel();
+            return;
+        }
+
+        var release = _availableUpdate;
+        if (release is null) return;
+
+        string? exePath = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(exePath)
+            || Path.GetFileName(exePath).Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            System.Windows.MessageBox.Show(
+                this,
+                Loc.Get("Update_DevModeMsg"),
+                Loc.Get("Settings_UpdatesTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            OpenExternalUrl(release.HtmlUrl);
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _updateDownloadCts = cts;
+        BtnCheckUpdates.IsEnabled = false;
+        BtnUpdateDismiss.IsEnabled = false;
+        BtnUpdateInstall.Content = Loc.Get("Common_Cancel");
+        BtnSettingsInstallUpdate.Content = Loc.Get("Common_Cancel");
+        UpdateBanner.Visibility = Visibility.Visible;
+
+        var progress = new Progress<AppUpdateProgress>(p =>
+        {
+            if (_updateDownloadCts != cts) return;
+
+            string text = p.StageKey switch
+            {
+                "verifying" => $"● {Loc.Get("Update_Verifying")}",
+                "extracting" => $"● {Loc.Get("Update_Extracting")}",
+                _ when p.TotalBytes is > 0 => Loc.Format(
+                    "Configs_DownloadProgress",
+                    Loc.Format("Update_Downloading", release.TagName),
+                    Math.Clamp((double)p.BytesDownloaded / p.TotalBytes.Value * 100.0, 0, 100),
+                    p.BytesDownloaded / (1024.0 * 1024.0),
+                    p.TotalBytes.Value / (1024.0 * 1024.0)),
+                _ => $"● {Loc.Format("Update_Downloading", release.TagName)}"
+            };
+
+            UpdateBannerSubtitle.Text = text;
+            UpdateStatusText.Text = text;
+            UpdateStatusText.SetResourceReference(ForegroundProperty, "XboxStatusWarnBrush");
+        });
+
+        bool launchingUpdate = false;
+        try
+        {
+            _orchestrator.Log(LogLevel.Info, Loc.Format("Log_UpdateDownloading", release.TagName));
+            var result = await AppUpdater.DownloadAndStageUpdateAsync(release, progress, cts.Token);
+
+            _orchestrator.Log(LogLevel.Info, Loc.Format(
+                "Log_UpdateApplying",
+                release.TagName,
+                result.ChecksumVerified ? "OK" : "—"));
+
+            string restartingText = Loc.Get("Update_Restarting");
+            UpdateBannerSubtitle.Text = restartingText;
+            UpdateStatusText.Text = restartingText;
+            BtnUpdateInstall.IsEnabled = false;
+            BtnSettingsInstallUpdate.IsEnabled = false;
+            BtnUpdateGitHub.IsEnabled = false;
+
+            launchingUpdate = true;
+            _allowClose = true;
+            await _app.ExitAndApplyUpdateAsync(result.ExtractedExePath, result.StagingDirectory);
+        }
+        catch (OperationCanceledException)
+        {
+            _orchestrator.Log(LogLevel.Info, Loc.Get("Log_UpdateCancelled"));
+            SetUpdateStatus("Settings_UpdateAvailable", release.TagName, "XboxStatusOkBrush");
+        }
+        catch (Exception ex)
+        {
+            _orchestrator.Log(LogLevel.Error, Loc.Format("Log_UpdateFailed", ex.Message));
+            SetUpdateStatus("Settings_UpdateCheckError", brushKey: "XboxStatusErrBrush");
+            System.Windows.MessageBox.Show(
+                this,
+                Loc.Format("Update_ErrorMsg", ex.Message),
+                Loc.Get("Update_ErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            if (_updateDownloadCts == cts)
+            {
+                _updateDownloadCts = null;
+            }
+            cts.Dispose();
+
+            if (!launchingUpdate)
+            {
+                BtnCheckUpdates.IsEnabled = true;
+                BtnUpdateDismiss.IsEnabled = true;
+                BtnUpdateInstall.IsEnabled = true;
+                BtnSettingsInstallUpdate.IsEnabled = true;
+                BtnUpdateGitHub.IsEnabled = true;
+                RefreshUpdateUi();
+            }
+        }
+    }
+
+    private void OpenUpdateReleaseNotes_Click(object sender, RoutedEventArgs e)
+    {
+        OpenExternalUrl(_availableUpdate?.HtmlUrl ?? AppUpdater.ReleasesPageUrl);
+    }
+
+    private void DismissUpdateBanner_Click(object sender, RoutedEventArgs e)
+    {
+        if (_updateDownloadCts is not null) return;
+        UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private static void OpenExternalUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            // Ignore shell open failures
+        }
     }
 
     private async void ExitButton_Click(object sender, RoutedEventArgs e)

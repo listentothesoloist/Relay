@@ -96,7 +96,29 @@
     <sys:String x:Key="Settings_Hotkey">Global hotkey Ctrl+Alt+V</sys:String>
     <sys:String x:Key="Settings_FlushDns">Flush DNS on switch</sys:String>
     <sys:String x:Key="Settings_ShowStats">Show stats on Home</sys:String>
+    <sys:String x:Key="Settings_AutoCheckUpdates">Check for updates on startup</sys:String>
+    <sys:String x:Key="Settings_UpdatesTitle">Relay updates</sys:String>
+    <sys:String x:Key="Settings_VersionLabel">Version {0}</sys:String>
+    <sys:String x:Key="Settings_CheckUpdates">Check</sys:String>
+    <sys:String x:Key="Settings_CheckingUpdates">Checking for updates...</sys:String>
+    <sys:String x:Key="Settings_UpToDate">You are up to date</sys:String>
+    <sys:String x:Key="Settings_NoReleases">No published releases yet</sys:String>
+    <sys:String x:Key="Settings_UpdateAvailable">Version {0} available</sys:String>
+    <sys:String x:Key="Settings_UpdateCheckError">Update check failed</sys:String>
     <sys:String x:Key="Settings_AutostartErrorTitle">Autostart error</sys:String>
+
+    <!-- Updates -->
+    <sys:String x:Key="Update_BannerTitle">Update {0} available</sys:String>
+    <sys:String x:Key="Update_BannerSubtitleDefault">Click Update to install automatically.</sys:String>
+    <sys:String x:Key="Update_InstallButton">Update</sys:String>
+    <sys:String x:Key="Update_ReleaseNotesButton">GitHub</sys:String>
+    <sys:String x:Key="Update_Downloading">Downloading {0}</sys:String>
+    <sys:String x:Key="Update_Verifying">Verifying SHA-256...</sys:String>
+    <sys:String x:Key="Update_Extracting">Extracting update...</sys:String>
+    <sys:String x:Key="Update_Restarting">Stopping tunnels and restarting...</sys:String>
+    <sys:String x:Key="Update_ErrorTitle">Update error</sys:String>
+    <sys:String x:Key="Update_ErrorMsg">Failed to install update:&#x0a;{0}&#x0a;&#x0a;You can download the release manually from GitHub.</sys:String>
+    <sys:String x:Key="Update_DevModeMsg">Self-replacement is unavailable when running via dotnet. Opening GitHub Releases instead.</sys:String>
 
     <!-- Tray & notifications -->
     <sys:String x:Key="Tray_Open">Open</sys:String>
@@ -115,6 +137,7 @@
     <sys:String x:Key="Source_Tray">tray</sys:String>
     <sys:String x:Key="Source_Startup">startup</sys:String>
     <sys:String x:Key="Source_Exit">app exit</sys:String>
+    <sys:String x:Key="Source_Update">app update</sys:String>
 
     <!-- Dialogs -->
     <sys:String x:Key="Import_Title">Import profile</sys:String>
@@ -151,5 +174,12 @@
     <sys:String x:Key="Log_ZapretCancelled">Zapret download cancelled.</sys:String>
     <sys:String x:Key="Log_ZapretError">Zapret download error: {0}</sys:String>
     <sys:String x:Key="Log_UnhandledUi">Unhandled UI error: {0}</sys:String>
+    <sys:String x:Key="Log_UpdateAvailable">Relay update available: {0} (current {1}).</sys:String>
+    <sys:String x:Key="Log_UpdateUpToDate">Relay is up to date (current {0}).</sys:String>
+    <sys:String x:Key="Log_UpdateCheckFailed">Update check failed: {0}</sys:String>
+    <sys:String x:Key="Log_UpdateDownloading">Downloading Relay update {0}...</sys:String>
+    <sys:String x:Key="Log_UpdateApplying">Update {0} verified (SHA-256: {1}). Restarting to install...</sys:String>
+    <sys:String x:Key="Log_UpdateCancelled">Update download cancelled.</sys:String>
+    <sys:String x:Key="Log_UpdateFailed">Relay update error: {0}</sys:String>
 
 </ResourceDictionary>
