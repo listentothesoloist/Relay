@@ -1,8 +1,6 @@
 # Relay
 
-**Relay** — лёгкий Windows-клиент для быстрого переключения между self-hosted **VPN** (AmneziaWG, WireGuard, VLESS Reality, Hysteria2, Shadowsocks, Trojan) и **Zapret** (для игр с низким пингом).
-
-Без багующего клиента AmneziaVPN, без зомби-процессов и с автоматическим переключением при запуске игр.
+**Relay** — лёгкий Windows-клиент для быстрого переключения между self-hosted **VPN** (AmneziaWG, WireGuard, VLESS Reality, Hysteria2, Shadowsocks, Trojan) и **Zapret**.
 
 > **English summary:** Relay is a lightweight native Windows (.NET 10 / WPF) switcher between self-hosted VPN backends (AmneziaWG / WireGuard via `tunnel.dll` / `amneziawg.exe` / `wireguard.exe`, and VLESS Reality / Hysteria2 / Shadowsocks / Trojan via `sing-box`) and Zapret (`winws.exe` / `winws2.exe`), featuring automatic game switching, Windows Job Object cleanup, one-click dependency downloads, subscriptions, and latency/IP checks.
 
