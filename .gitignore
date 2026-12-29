@@ -1,0 +1,38 @@
+# Build outputs
+bin/
+obj/
+publish/
+artifacts/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# Local runtime, secrets, and user configs
+*.log
+*.tmp
+*.conf
+settings.json
+tunnels/
+host/
+singbox/
+
+# Third-party binaries (downloaded on demand by the user)
+sing-box.exe
+wintun.dll
+tunnel.dll
+amneziawg.exe
+wireguard.exe
+winws.exe
+winws2.exe
+*.sys
+
+# OS files
+Thumbs.db
+.DS_Store

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\vpn.ico</ApplicationIcon>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <StartupObject>VpnZapretSwitcher.App.Program</StartupObject>
+    <AssemblyName>Relay</AssemblyName>
+    <Product>Relay</Product>
+    <Title>Relay</Title>
+    <RootNamespace>VpnZapretSwitcher.App</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\vpn.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VpnZapretSwitcher.Core\VpnZapretSwitcher.Core.csproj" />
+  </ItemGroup>
+</Project>

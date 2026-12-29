@@ -1,0 +1,155 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Navigation & common -->
+    <sys:String x:Key="Nav_Home">Главная</sys:String>
+    <sys:String x:Key="Nav_Games">Игры</sys:String>
+    <sys:String x:Key="Nav_Configs">Конфиги</sys:String>
+    <sys:String x:Key="Nav_Settings">Настройки</sys:String>
+    <sys:String x:Key="Nav_Logs">Журнал</sys:String>
+    <sys:String x:Key="Common_Exit">Выход</sys:String>
+    <sys:String x:Key="Common_Off">Выкл</sys:String>
+    <sys:String x:Key="Common_Cancel">Отмена</sys:String>
+    <sys:String x:Key="Common_Add">Добавить</sys:String>
+    <sys:String x:Key="Common_Delete">Удалить</sys:String>
+    <sys:String x:Key="Common_Refresh">Обновить</sys:String>
+    <sys:String x:Key="Common_Browse">Обзор...</sys:String>
+    <sys:String x:Key="Common_Folder">Папка...</sys:String>
+    <sys:String x:Key="Common_Download">Скачать</sys:String>
+    <sys:String x:Key="Common_Copy">Копировать</sys:String>
+    <sys:String x:Key="Common_Clear">Очистить</sys:String>
+    <sys:String x:Key="Common_Error">Ошибка</sys:String>
+    <sys:String x:Key="Common_Default">По умолчанию</sys:String>
+
+    <!-- Conflict banner -->
+    <sys:String x:Key="Conflict_Default">Обнаружены конфликтующие процессы.</sys:String>
+    <sys:String x:Key="Conflict_Stop">Остановить</sys:String>
+
+    <!-- Home page -->
+    <sys:String x:Key="Status_Disconnected">Отключено</sys:String>
+    <sys:String x:Key="Status_Switching">Переключение...</sys:String>
+    <sys:String x:Key="Status_Error">Ошибка</sys:String>
+    <sys:String x:Key="Status_GameBadge">Игра: {0}</sys:String>
+    <sys:String x:Key="Home_CheckConnectionTooltip">Проверить внешний IP и пинг</sys:String>
+    <sys:String x:Key="Home_AutoSwitch">Автопереключение</sys:String>
+    <sys:String x:Key="Home_NetworkReset">Сброс сети</sys:String>
+    <sys:String x:Key="Home_ResetButton">Сбросить</sys:String>
+    <sys:String x:Key="Diag_NoConnection">нет связи</sys:String>
+    <sys:String x:Key="Diag_Ms">{0} мс</sys:String>
+    <sys:String x:Key="Stats_Hs">HS {0}с</sys:String>
+
+    <!-- Games page -->
+    <sys:String x:Key="Games_AutoSwitch">Автопереключение</sys:String>
+    <sys:String x:Key="Games_FromOff">Из «Выкл»</sys:String>
+    <sys:String x:Key="Games_ReturnDelay">Пауза возврата (сек)</sys:String>
+    <sys:String x:Key="Games_ListTitle">Игры (.exe)</sys:String>
+    <sys:String x:Key="Games_Action">Действие</sys:String>
+    <sys:String x:Key="Games_ZapretPreset">Пресет Zapret</sys:String>
+    <sys:String x:Key="Games_Action_Direct">Напрямую</sys:String>
+    <sys:String x:Key="Games_Action_Ignore">Не реагировать</sys:String>
+    <sys:String x:Key="Games_FromSteam">Из Steam</sys:String>
+    <sys:String x:Key="Games_FromProcesses">Из процессов</sys:String>
+    <sys:String x:Key="Games_OpenDialogTitle">Выберите исполняемый файл игры</sys:String>
+    <sys:String x:Key="Games_OpenDialogFilter">Программы (*.exe)|*.exe|Все файлы (*.*)|*.*</sys:String>
+
+    <!-- Configs page -->
+    <sys:String x:Key="Configs_WgHint">WireGuard / AmneziaWG (tunnel.dll / amneziawg.exe / wireguard.exe)</sys:String>
+    <sys:String x:Key="Configs_SingBoxHint">sing-box (VLESS / HY2 / SS / Trojan)</sys:String>
+    <sys:String x:Key="Configs_Profiles">Профили</sys:String>
+    <sys:String x:Key="Configs_Ping">Пинг</sys:String>
+    <sys:String x:Key="Configs_PingRunning">Замер...</sys:String>
+    <sys:String x:Key="Configs_Subscriptions">Подписки</sys:String>
+    <sys:String x:Key="Configs_Updating">Обновление...</sys:String>
+    <sys:String x:Key="Configs_ImportFile">Импорт файла</sys:String>
+    <sys:String x:Key="Configs_ImportLink">Импорт ссылки</sys:String>
+    <sys:String x:Key="Configs_ZapretFolder">Папка Zapret</sys:String>
+    <sys:String x:Key="Configs_Arguments">Аргументы</sys:String>
+    <sys:String x:Key="Configs_FileFound">● {0} найден</sys:String>
+    <sys:String x:Key="Configs_FileFoundTag">● {0} найден ({1})</sys:String>
+    <sys:String x:Key="Configs_NotFound">● Не найден</sys:String>
+    <sys:String x:Key="Configs_NotSpecified">● Не указан</sys:String>
+    <sys:String x:Key="Configs_ZapretDownloaded">● Zapret {0} скачан</sys:String>
+    <sys:String x:Key="Configs_DownloadProgress">● {0} — {1:F0}% ({2:F1} / {3:F1} МБ)</sys:String>
+    <sys:String x:Key="Configs_BrowseWgTitle">Укажите путь к tunnel.dll, amneziawg.exe или wireguard.exe</sys:String>
+    <sys:String x:Key="Configs_BrowseWgFilter">Бэкенд WG/AWG (tunnel.dll; amneziawg.exe; wireguard.exe)|tunnel.dll;amneziawg.exe;wireguard.exe|Все файлы (*.*)|*.*</sys:String>
+    <sys:String x:Key="Configs_BrowseSingBoxTitle">Укажите путь к sing-box.exe</sys:String>
+    <sys:String x:Key="Configs_BrowseSingBoxFilter">sing-box (sing-box.exe)|sing-box.exe|Исполняемые файлы (*.exe)|*.exe|Все файлы (*.*)|*.*</sys:String>
+    <sys:String x:Key="Configs_BrowseZapretTitle">Выберите папку с Zapret</sys:String>
+    <sys:String x:Key="Configs_ImportConfTitle">Импорт конфигурации VPN (.conf / .json)</sys:String>
+    <sys:String x:Key="Configs_ImportConfFilter">Конфигурации VPN (*.conf;*.json)|*.conf;*.json|Все файлы (*.*)|*.*</sys:String>
+    <sys:String x:Key="Configs_ImportErrorTitle">Ошибка импорта</sys:String>
+    <sys:String x:Key="Configs_SingBoxBusyTitle">sing-box занят</sys:String>
+    <sys:String x:Key="Configs_SingBoxBusyMsg">Сначала отключите VPN, чтобы обновить sing-box.exe.</sys:String>
+    <sys:String x:Key="Configs_ZapretBusyTitle">Zapret запущен</sys:String>
+    <sys:String x:Key="Configs_ZapretBusyMsg">Сначала отключите Zapret, чтобы обновить его файлы.</sys:String>
+    <sys:String x:Key="Configs_DownloadErrorTitle">Ошибка загрузки</sys:String>
+    <sys:String x:Key="Configs_SingBoxDownloadError">Не удалось скачать sing-box:&#x0a;{0}&#x0a;&#x0a;Если GitHub недоступен у провайдера — включите VPN или Zapret и повторите попытку.</sys:String>
+    <sys:String x:Key="Configs_ZapretDownloadError">Не удалось скачать Zapret:&#x0a;{0}&#x0a;&#x0a;Если GitHub недоступен у провайдера — включите VPN и повторите попытку.</sys:String>
+    <sys:String x:Key="Configs_SubsUpdateFailed">Не удалось обновить профили из подписок. Подробности в журнале.</sys:String>
+
+    <!-- Settings page -->
+    <sys:String x:Key="Settings_Language">Язык</sys:String>
+    <sys:String x:Key="Settings_Autostart">Автозапуск без UAC</sys:String>
+    <sys:String x:Key="Settings_StartMinimized">Запуск в трей</sys:String>
+    <sys:String x:Key="Settings_StartupMode">Режим при запуске</sys:String>
+    <sys:String x:Key="Settings_Hotkey">Горячая клавиша Ctrl+Alt+V</sys:String>
+    <sys:String x:Key="Settings_FlushDns">Сброс DNS при переключении</sys:String>
+    <sys:String x:Key="Settings_ShowStats">Показывать статистику на главной</sys:String>
+    <sys:String x:Key="Settings_AutostartErrorTitle">Ошибка автозапуска</sys:String>
+
+    <!-- Tray & notifications -->
+    <sys:String x:Key="Tray_Open">Открыть</sys:String>
+    <sys:String x:Key="Notify_GameMode">Игровой режим</sys:String>
+    <sys:String x:Key="Notify_ReturnVpn">Возврат к VPN</sys:String>
+    <sys:String x:Key="Notify_ZapretPreset">Включён Zapret [{0}] ({1})</sys:String>
+    <sys:String x:Key="Notify_ZapretOn">Включён Zapret ({0})</sys:String>
+    <sys:String x:Key="Notify_DirectOn">VPN и Zapret отключены ({0})</sys:String>
+    <sys:String x:Key="Notify_VpnOn">Включён VPN ({0})</sys:String>
+    <sys:String x:Key="Notify_SwitchError">Ошибка переключения</sys:String>
+
+    <!-- Switch sources -->
+    <sys:String x:Key="Source_BtnVpn">кнопка VPN</sys:String>
+    <sys:String x:Key="Source_BtnZapret">кнопка Zapret</sys:String>
+    <sys:String x:Key="Source_BtnOff">кнопка Выкл</sys:String>
+    <sys:String x:Key="Source_Tray">трей</sys:String>
+    <sys:String x:Key="Source_Startup">автозапуск</sys:String>
+    <sys:String x:Key="Source_Exit">выход из приложения</sys:String>
+
+    <!-- Dialogs -->
+    <sys:String x:Key="Import_Title">Импорт профиля</sys:String>
+    <sys:String x:Key="Import_Heading">Вставьте ссылку или конфиг</sys:String>
+    <sys:String x:Key="Import_Subtitle">https:// подписка, vpn://, vless://, hy2://, trojan://, ss://, .conf или sing-box JSON</sys:String>
+    <sys:String x:Key="Import_Button">Импортировать</sys:String>
+    <sys:String x:Key="Import_Loading">Загрузка...</sys:String>
+    <sys:String x:Key="Import_SubError">Не удалось загрузить подписку: {0}</sys:String>
+
+    <sys:String x:Key="Steam_Title">Игры Steam</sys:String>
+    <sys:String x:Key="Steam_Heading">Игры из Steam</sys:String>
+    <sys:String x:Key="Steam_Scanning">Сканирование библиотек Steam...</sys:String>
+    <sys:String x:Key="Steam_NoneFound">Установленные игры Steam не найдены.</sys:String>
+    <sys:String x:Key="Steam_Found">Найдено: {0}</sys:String>
+    <sys:String x:Key="Steam_Error">Ошибка: {0}</sys:String>
+
+    <sys:String x:Key="Proc_Title">Выбор запущенного процесса</sys:String>
+    <sys:String x:Key="Proc_Heading">Запущенные процессы</sys:String>
+
+    <!-- Log messages -->
+    <sys:String x:Key="Log_AutostartOn">Автозапуск через Планировщик задач включён (без UAC).</sys:String>
+    <sys:String x:Key="Log_AutostartOff">Автозапуск отключён.</sys:String>
+    <sys:String x:Key="Log_ExePathError">Не удалось определить путь к текущему exe.</sys:String>
+    <sys:String x:Key="Log_PresetsFound">Найдено стратегий Zapret: {0}</sys:String>
+    <sys:String x:Key="Log_PingDone">Пинг завершён: доступны {0} из {1} профилей.</sys:String>
+    <sys:String x:Key="Log_ProfileImported">Импортирован профиль: {0} [{1}]</sys:String>
+    <sys:String x:Key="Log_SubImported">Подписка «{0}» импортирована: {1} профилей.</sys:String>
+    <sys:String x:Key="Log_SubUpdated">Подписка «{0}» обновлена: {1} профилей.</sys:String>
+    <sys:String x:Key="Log_SubUpdateError">Ошибка обновления подписки «{0}»: {1}</sys:String>
+    <sys:String x:Key="Log_SingBoxDownloaded">Скачан sing-box {0}: {1}</sys:String>
+    <sys:String x:Key="Log_SingBoxCancelled">Скачивание sing-box отменено.</sys:String>
+    <sys:String x:Key="Log_SingBoxError">Ошибка скачивания sing-box: {0}</sys:String>
+    <sys:String x:Key="Log_ZapretDownloaded">Скачан Zapret {0}: {1} (стратегий: {2})</sys:String>
+    <sys:String x:Key="Log_ZapretCancelled">Скачивание Zapret отменено.</sys:String>
+    <sys:String x:Key="Log_ZapretError">Ошибка скачивания Zapret: {0}</sys:String>
+    <sys:String x:Key="Log_UnhandledUi">Необработанная ошибка UI: {0}</sys:String>
+
+</ResourceDictionary>

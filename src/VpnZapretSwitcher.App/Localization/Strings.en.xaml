@@ -1,0 +1,155 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Navigation & common -->
+    <sys:String x:Key="Nav_Home">Home</sys:String>
+    <sys:String x:Key="Nav_Games">Games</sys:String>
+    <sys:String x:Key="Nav_Configs">Configs</sys:String>
+    <sys:String x:Key="Nav_Settings">Settings</sys:String>
+    <sys:String x:Key="Nav_Logs">Logs</sys:String>
+    <sys:String x:Key="Common_Exit">Exit</sys:String>
+    <sys:String x:Key="Common_Off">Off</sys:String>
+    <sys:String x:Key="Common_Cancel">Cancel</sys:String>
+    <sys:String x:Key="Common_Add">Add</sys:String>
+    <sys:String x:Key="Common_Delete">Delete</sys:String>
+    <sys:String x:Key="Common_Refresh">Refresh</sys:String>
+    <sys:String x:Key="Common_Browse">Browse...</sys:String>
+    <sys:String x:Key="Common_Folder">Folder...</sys:String>
+    <sys:String x:Key="Common_Download">Download</sys:String>
+    <sys:String x:Key="Common_Copy">Copy</sys:String>
+    <sys:String x:Key="Common_Clear">Clear</sys:String>
+    <sys:String x:Key="Common_Error">Error</sys:String>
+    <sys:String x:Key="Common_Default">Default</sys:String>
+
+    <!-- Conflict banner -->
+    <sys:String x:Key="Conflict_Default">Conflicting processes detected.</sys:String>
+    <sys:String x:Key="Conflict_Stop">Stop</sys:String>
+
+    <!-- Home page -->
+    <sys:String x:Key="Status_Disconnected">Disconnected</sys:String>
+    <sys:String x:Key="Status_Switching">Switching...</sys:String>
+    <sys:String x:Key="Status_Error">Error</sys:String>
+    <sys:String x:Key="Status_GameBadge">Game: {0}</sys:String>
+    <sys:String x:Key="Home_CheckConnectionTooltip">Check external IP and ping</sys:String>
+    <sys:String x:Key="Home_AutoSwitch">Auto-switch</sys:String>
+    <sys:String x:Key="Home_NetworkReset">Network reset</sys:String>
+    <sys:String x:Key="Home_ResetButton">Reset</sys:String>
+    <sys:String x:Key="Diag_NoConnection">no connection</sys:String>
+    <sys:String x:Key="Diag_Ms">{0} ms</sys:String>
+    <sys:String x:Key="Stats_Hs">HS {0}s</sys:String>
+
+    <!-- Games page -->
+    <sys:String x:Key="Games_AutoSwitch">Auto-switch</sys:String>
+    <sys:String x:Key="Games_FromOff">From Off</sys:String>
+    <sys:String x:Key="Games_ReturnDelay">Return delay (sec)</sys:String>
+    <sys:String x:Key="Games_ListTitle">Games (.exe)</sys:String>
+    <sys:String x:Key="Games_Action">Action</sys:String>
+    <sys:String x:Key="Games_ZapretPreset">Zapret preset</sys:String>
+    <sys:String x:Key="Games_Action_Direct">Direct</sys:String>
+    <sys:String x:Key="Games_Action_Ignore">No action</sys:String>
+    <sys:String x:Key="Games_FromSteam">From Steam</sys:String>
+    <sys:String x:Key="Games_FromProcesses">From processes</sys:String>
+    <sys:String x:Key="Games_OpenDialogTitle">Select game executable</sys:String>
+    <sys:String x:Key="Games_OpenDialogFilter">Programs (*.exe)|*.exe|All files (*.*)|*.*</sys:String>
+
+    <!-- Configs page -->
+    <sys:String x:Key="Configs_WgHint">WireGuard / AmneziaWG (tunnel.dll / amneziawg.exe / wireguard.exe)</sys:String>
+    <sys:String x:Key="Configs_SingBoxHint">sing-box (VLESS / HY2 / SS / Trojan)</sys:String>
+    <sys:String x:Key="Configs_Profiles">Profiles</sys:String>
+    <sys:String x:Key="Configs_Ping">Ping</sys:String>
+    <sys:String x:Key="Configs_PingRunning">Pinging...</sys:String>
+    <sys:String x:Key="Configs_Subscriptions">Subscriptions</sys:String>
+    <sys:String x:Key="Configs_Updating">Updating...</sys:String>
+    <sys:String x:Key="Configs_ImportFile">Import file</sys:String>
+    <sys:String x:Key="Configs_ImportLink">Import link</sys:String>
+    <sys:String x:Key="Configs_ZapretFolder">Zapret folder</sys:String>
+    <sys:String x:Key="Configs_Arguments">Arguments</sys:String>
+    <sys:String x:Key="Configs_FileFound">● {0} found</sys:String>
+    <sys:String x:Key="Configs_FileFoundTag">● {0} found ({1})</sys:String>
+    <sys:String x:Key="Configs_NotFound">● Not found</sys:String>
+    <sys:String x:Key="Configs_NotSpecified">● Not set</sys:String>
+    <sys:String x:Key="Configs_ZapretDownloaded">● Zapret {0} downloaded</sys:String>
+    <sys:String x:Key="Configs_DownloadProgress">● {0} — {1:F0}% ({2:F1} / {3:F1} MB)</sys:String>
+    <sys:String x:Key="Configs_BrowseWgTitle">Select tunnel.dll, amneziawg.exe or wireguard.exe</sys:String>
+    <sys:String x:Key="Configs_BrowseWgFilter">WG/AWG backend (tunnel.dll; amneziawg.exe; wireguard.exe)|tunnel.dll;amneziawg.exe;wireguard.exe|All files (*.*)|*.*</sys:String>
+    <sys:String x:Key="Configs_BrowseSingBoxTitle">Select sing-box.exe</sys:String>
+    <sys:String x:Key="Configs_BrowseSingBoxFilter">sing-box (sing-box.exe)|sing-box.exe|Executables (*.exe)|*.exe|All files (*.*)|*.*</sys:String>
+    <sys:String x:Key="Configs_BrowseZapretTitle">Select Zapret folder</sys:String>
+    <sys:String x:Key="Configs_ImportConfTitle">Import VPN config (.conf / .json)</sys:String>
+    <sys:String x:Key="Configs_ImportConfFilter">VPN configs (*.conf;*.json)|*.conf;*.json|All files (*.*)|*.*</sys:String>
+    <sys:String x:Key="Configs_ImportErrorTitle">Import error</sys:String>
+    <sys:String x:Key="Configs_SingBoxBusyTitle">sing-box is busy</sys:String>
+    <sys:String x:Key="Configs_SingBoxBusyMsg">Disconnect VPN first to update sing-box.exe.</sys:String>
+    <sys:String x:Key="Configs_ZapretBusyTitle">Zapret is running</sys:String>
+    <sys:String x:Key="Configs_ZapretBusyMsg">Stop Zapret first to update its files.</sys:String>
+    <sys:String x:Key="Configs_DownloadErrorTitle">Download error</sys:String>
+    <sys:String x:Key="Configs_SingBoxDownloadError">Failed to download sing-box:&#x0a;{0}&#x0a;&#x0a;If GitHub is blocked by your ISP, enable VPN or Zapret and try again.</sys:String>
+    <sys:String x:Key="Configs_ZapretDownloadError">Failed to download Zapret:&#x0a;{0}&#x0a;&#x0a;If GitHub is blocked by your ISP, enable VPN and try again.</sys:String>
+    <sys:String x:Key="Configs_SubsUpdateFailed">Failed to update profiles from subscriptions. Check logs for details.</sys:String>
+
+    <!-- Settings page -->
+    <sys:String x:Key="Settings_Language">Language</sys:String>
+    <sys:String x:Key="Settings_Autostart">Launch at startup (no UAC)</sys:String>
+    <sys:String x:Key="Settings_StartMinimized">Start minimized to tray</sys:String>
+    <sys:String x:Key="Settings_StartupMode">Startup mode</sys:String>
+    <sys:String x:Key="Settings_Hotkey">Global hotkey Ctrl+Alt+V</sys:String>
+    <sys:String x:Key="Settings_FlushDns">Flush DNS on switch</sys:String>
+    <sys:String x:Key="Settings_ShowStats">Show stats on Home</sys:String>
+    <sys:String x:Key="Settings_AutostartErrorTitle">Autostart error</sys:String>
+
+    <!-- Tray & notifications -->
+    <sys:String x:Key="Tray_Open">Open</sys:String>
+    <sys:String x:Key="Notify_GameMode">Game mode</sys:String>
+    <sys:String x:Key="Notify_ReturnVpn">Back to VPN</sys:String>
+    <sys:String x:Key="Notify_ZapretPreset">Zapret [{0}] enabled ({1})</sys:String>
+    <sys:String x:Key="Notify_ZapretOn">Zapret enabled ({0})</sys:String>
+    <sys:String x:Key="Notify_DirectOn">VPN and Zapret disabled ({0})</sys:String>
+    <sys:String x:Key="Notify_VpnOn">VPN enabled ({0})</sys:String>
+    <sys:String x:Key="Notify_SwitchError">Switch error</sys:String>
+
+    <!-- Switch sources -->
+    <sys:String x:Key="Source_BtnVpn">VPN button</sys:String>
+    <sys:String x:Key="Source_BtnZapret">Zapret button</sys:String>
+    <sys:String x:Key="Source_BtnOff">Off button</sys:String>
+    <sys:String x:Key="Source_Tray">tray</sys:String>
+    <sys:String x:Key="Source_Startup">startup</sys:String>
+    <sys:String x:Key="Source_Exit">app exit</sys:String>
+
+    <!-- Dialogs -->
+    <sys:String x:Key="Import_Title">Import profile</sys:String>
+    <sys:String x:Key="Import_Heading">Paste link or config</sys:String>
+    <sys:String x:Key="Import_Subtitle">https:// subscription, vpn://, vless://, hy2://, trojan://, ss://, .conf or sing-box JSON</sys:String>
+    <sys:String x:Key="Import_Button">Import</sys:String>
+    <sys:String x:Key="Import_Loading">Loading...</sys:String>
+    <sys:String x:Key="Import_SubError">Failed to load subscription: {0}</sys:String>
+
+    <sys:String x:Key="Steam_Title">Steam games</sys:String>
+    <sys:String x:Key="Steam_Heading">Games from Steam</sys:String>
+    <sys:String x:Key="Steam_Scanning">Scanning Steam libraries...</sys:String>
+    <sys:String x:Key="Steam_NoneFound">No installed Steam games found.</sys:String>
+    <sys:String x:Key="Steam_Found">Found: {0}</sys:String>
+    <sys:String x:Key="Steam_Error">Error: {0}</sys:String>
+
+    <sys:String x:Key="Proc_Title">Select running process</sys:String>
+    <sys:String x:Key="Proc_Heading">Running processes</sys:String>
+
+    <!-- Log messages -->
+    <sys:String x:Key="Log_AutostartOn">Autostart via Task Scheduler enabled (no UAC).</sys:String>
+    <sys:String x:Key="Log_AutostartOff">Autostart disabled.</sys:String>
+    <sys:String x:Key="Log_ExePathError">Could not determine current exe path.</sys:String>
+    <sys:String x:Key="Log_PresetsFound">Zapret strategies found: {0}</sys:String>
+    <sys:String x:Key="Log_PingDone">Ping complete: {0} of {1} profiles reachable.</sys:String>
+    <sys:String x:Key="Log_ProfileImported">Profile imported: {0} [{1}]</sys:String>
+    <sys:String x:Key="Log_SubImported">Subscription "{0}" imported: {1} profiles.</sys:String>
+    <sys:String x:Key="Log_SubUpdated">Subscription "{0}" updated: {1} profiles.</sys:String>
+    <sys:String x:Key="Log_SubUpdateError">Failed to update subscription "{0}": {1}</sys:String>
+    <sys:String x:Key="Log_SingBoxDownloaded">Downloaded sing-box {0}: {1}</sys:String>
+    <sys:String x:Key="Log_SingBoxCancelled">sing-box download cancelled.</sys:String>
+    <sys:String x:Key="Log_SingBoxError">sing-box download error: {0}</sys:String>
+    <sys:String x:Key="Log_ZapretDownloaded">Downloaded Zapret {0}: {1} (strategies: {2})</sys:String>
+    <sys:String x:Key="Log_ZapretCancelled">Zapret download cancelled.</sys:String>
+    <sys:String x:Key="Log_ZapretError">Zapret download error: {0}</sys:String>
+    <sys:String x:Key="Log_UnhandledUi">Unhandled UI error: {0}</sys:String>
+
+</ResourceDictionary>
