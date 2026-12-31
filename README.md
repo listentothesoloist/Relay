@@ -62,9 +62,26 @@ dotnet publish src\VpnZapretSwitcher.App\VpnZapretSwitcher.App.csproj -c Release
 
 ## Структура проекта
 
-- `src/VpnZapretSwitcher.Core/` — модели, парсеры (`AmneziaUriDecoder`, `ProxyUriParser`, `ZapretBatParser`), движки (`AwgEngine`, `SingBoxEngine`, `ZapretEngine`), загрузчики (`SingBoxDownloader`, `WintunDownloader`, `ZapretDownloader`), подписки, диагностика сети, оркестратор и Win32/JobObject обёртки.
-- `src/VpnZapretSwitcher.App/` — WPF-приложение **Relay** (`MainWindow`, `TrayIconManager`, `GlobalHotkeyManager`, диалоги, тема).
-- `tests/VpnZapretSwitcher.Tests/` — юнит-тесты парсеров, загрузчиков, `JobObject`, `SettingsStore`, `GameWatcherService` и диагностики.
+- `src/VpnZapretSwitcher.Core/` — Windows Core: модели, парсеры (`AmneziaUriDecoder`, `ProxyUriParser`, `ZapretBatParser`), движки (`AwgEngine`, `SingBoxEngine`, `ZapretEngine`), загрузчики, подписки, диагностика, оркестратор и Win32/JobObject обёртки.
+- `src/VpnZapretSwitcher.App/` — WPF-приложение **Relay** для Windows.
+- `macos/` — нативное приложение **Relay** для macOS (Swift 5.9 / SwiftUI, macOS 13+).
+- `tests/VpnZapretSwitcher.Tests/` — юнит-тесты Windows Core.
+
+## Relay для macOS (SwiftUI)
+
+В папке `macos/` находится нативная macOS-версия **Relay** (macOS 13+ Ventura, Apple Silicon / Intel):
+- **VPN**: `sing-box` (VLESS Reality, Hysteria2, Shadowsocks, Trojan, JSON) и `AmneziaWG` (`amneziawg-go` / `wireguard-go` через UAPI socket + `utun`).
+- **Обход DPI**: **ByeDPI (`ciadpi`)** вместо Windows-only Zapret — в режиме системного SOCKS5-прокси или в режиме **TUN через `sing-box`** (для игр).
+- **Все функции**: автопереключение для игр (Steam + запущенные приложения), импорт `vpn://` / `vless://` / `hy2://` / `trojan://` / `ss://` / подписок, пинг профилей, скачивание бинарников в один клик, меню-бар, автозапуск (`SMAppService`), RU/EN и автообновление из GitHub Releases.
+
+Сборка и тесты на macOS:
+
+```bash
+cd macos
+swift test
+swift build -c release
+./scripts/bundle_app.sh .build/release/Relay 1.0.0 ../publish/Relay.app
+```
 
 ## Сторонние компоненты
 

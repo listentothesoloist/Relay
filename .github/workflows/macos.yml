@@ -1,0 +1,45 @@
+name: macOS Build and Test
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+
+jobs:
+  build-test-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Run unit tests
+        working-directory: macos
+        run: swift test
+
+      - name: Build release binary
+        working-directory: macos
+        run: swift build -c release
+
+      - name: Bundle Relay.app
+        run: |
+          chmod +x macos/scripts/bundle_app.sh
+          macos/scripts/bundle_app.sh macos/.build/release/Relay 1.0.0 publish/Relay.app
+          cd publish && zip -r Relay-dev-macos.zip Relay.app
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Relay-macos
+          path: publish/Relay-dev-macos.zip
