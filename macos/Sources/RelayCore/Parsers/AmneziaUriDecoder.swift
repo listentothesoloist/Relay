@@ -66,7 +66,8 @@ public enum AmneziaUriDecoder {
               let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw RelayError("Некорректный JSON внутри ключа vpn://.")
         }
-        return try extractAwgConfig(from: root)
+        let res = try extractAwgConfig(from: root)
+        return (res.name, res.config)
     }
 
     public static func validateWireGuardConfig(_ configContent: String) -> (isValid: Bool, error: String?, normalized: String) {

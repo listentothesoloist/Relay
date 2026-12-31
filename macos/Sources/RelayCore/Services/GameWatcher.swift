@@ -82,8 +82,8 @@ public final class GameWatcher {
         var desiredPreset: String?
         var reason = ""
 
-        lock.lock()
-        if matchedNames != detectedGames {
+        lock.withLock {
+            if matchedNames != detectedGames {
             detectedGames = matchedNames
             gamesChanged = true
         }
@@ -161,7 +161,7 @@ public final class GameWatcher {
                 }
             }
         }
-        lock.unlock()
+        }
 
         if gamesChanged {
             onDetectedGamesChanged?(matchedNames)

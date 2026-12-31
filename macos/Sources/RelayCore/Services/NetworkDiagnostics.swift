@@ -11,17 +11,10 @@ public enum NetworkDiagnostics {
         return await withCheckedContinuation { continuation in
             let queue = DispatchQueue(label: "com.relay.tcp-ping.\(UUID().uuidString)")
             let connection = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .tcp)
-            let lock = NSLock()
-            var finished = false
+            let once = OnceBox()
 
-            func finish(_ value: Int?) {
-                lock.lock()
-                if finished {
-                    lock.unlock()
-                    return
-                }
-                finished = true
-                lock.unlock()
+            let finish: @Sendable (Int?) -> Void = { value in
+                guard once.tryFinish() else { return }
                 connection.cancel()
                 continuation.resume(returning: value)
             }
@@ -41,6 +34,19 @@ public enum NetworkDiagnostics {
             connection.start(queue: queue)
             queue.asyncAfter(deadline: .now() + timeoutSeconds) {
                 finish(nil)
+            }
+        }
+    }
+
+    private final class OnceBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var finished = false
+
+        func tryFinish() -> Bool {
+            lock.withLock {
+                if finished { return false }
+                finished = true
+                return true
             }
         }
     }
