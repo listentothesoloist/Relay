@@ -277,4 +277,61 @@ final class RelayCoreTests: XCTestCase {
         XCTAssertEqual(loaded.byeDpiRoutingMode, .tunViaSingBox)
         XCTAssertEqual(loaded.profiles.first?.name, "Test")
     }
+
+    func testMacBinaryDownloaderAssetSelection() throws {
+        let relayRelease: [String: Any] = [
+            "tag_name": "v1.1.1",
+            "assets": [
+                [
+                    "name": "Relay-v1.1.1-macos-arm64.zip",
+                    "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.1/Relay-v1.1.1-macos-arm64.zip",
+                    "size": 1000000
+                ],
+                [
+                    "name": "amneziawg-go-darwin-arm64.tar.gz",
+                    "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.1/amneziawg-go-darwin-arm64.tar.gz",
+                    "size": 3000000
+                ],
+                [
+                    "name": "amneziawg-go-darwin-amd64.tar.gz",
+                    "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.1/amneziawg-go-darwin-amd64.tar.gz",
+                    "size": 3100000
+                ],
+                [
+                    "name": "ciadpi-darwin-arm64.tar.gz",
+                    "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.1/ciadpi-darwin-arm64.tar.gz",
+                    "size": 150000
+                ],
+                [
+                    "name": "ciadpi-darwin-amd64.tar.gz",
+                    "browser_download_url": "https://github.com/listentothesoloist/Relay/releases/download/v1.1.1/ciadpi-darwin-amd64.tar.gz",
+                    "size": 160000
+                ]
+            ]
+        ]
+        let relayData = try JSONSerialization.data(withJSONObject: relayRelease)
+
+        XCTAssertEqual(try AmneziaWgDownloader.selectAsset(from: relayData, arch: "arm64").assetName, "amneziawg-go-darwin-arm64.tar.gz")
+        XCTAssertEqual(try AmneziaWgDownloader.selectAsset(from: relayData, arch: "amd64").assetName, "amneziawg-go-darwin-amd64.tar.gz")
+        XCTAssertEqual(try ByeDpiDownloader.selectAsset(from: relayData, arch: "arm64").assetName, "ciadpi-darwin-arm64.tar.gz")
+        XCTAssertEqual(try ByeDpiDownloader.selectAsset(from: relayData, arch: "amd64").assetName, "ciadpi-darwin-amd64.tar.gz")
+
+        let sbRelease: [String: Any] = [
+            "tag_name": "v1.14.13",
+            "assets": [
+                [
+                    "name": "sing-box-1.14.13-darwin-amd64-legacy-macos-10.13.tar.gz",
+                    "browser_download_url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.13/sing-box-1.14.13-darwin-amd64-legacy-macos-10.13.tar.gz",
+                    "size": 20000000
+                ],
+                [
+                    "name": "sing-box-1.14.13-darwin-arm64.tar.gz",
+                    "browser_download_url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.13/sing-box-1.14.13-darwin-arm64.tar.gz",
+                    "size": 21000000
+                ]
+            ]
+        ]
+        let sbData = try JSONSerialization.data(withJSONObject: sbRelease)
+        XCTAssertEqual(try SingBoxDownloader.selectAsset(from: sbData, arch: "arm64").assetName, "sing-box-1.14.13-darwin-arm64.tar.gz")
+    }
 }

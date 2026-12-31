@@ -215,6 +215,7 @@ public enum SingBoxDownloader {
             guard let name = asset["name"] as? String,
                   name.lowercased().hasPrefix("sing-box-"),
                   name.lowercased().hasSuffix(suffix),
+                  !name.lowercased().contains("legacy"),
                   let url = asset["browser_download_url"] as? String,
                   url.lowercased().hasPrefix("https://") else {
                 continue
@@ -273,7 +274,7 @@ public enum SingBoxDownloader {
 }
 
 public enum ByeDpiDownloader {
-    public static let latestReleaseApiUrl = "https://api.github.com/repos/hufrea/byedpi/releases/latest"
+    public static let latestReleaseApiUrl = "https://api.github.com/repos/\(AppUpdater.defaultRepository)/releases/latest"
 
     public static var defaultInstallPath: String {
         SettingsStore.binDirectory.appendingPathComponent("ciadpi").path
@@ -285,10 +286,12 @@ public enum ByeDpiDownloader {
         }
         let tagName = (root["tag_name"] as? String) ?? "latest"
         guard let assets = root["assets"] as? [[String: Any]] else {
-            throw RelayError("В релизе ByeDPI \(tagName) отсутствует список файлов.")
+            throw RelayError("В релизе \(tagName) отсутствует список файлов.")
         }
 
-        let archKeywords = arch.lowercased() == "arm64"
+        let targetArch = arch.lowercased() == "arm64" ? "arm64" : "amd64"
+        let exactName = "ciadpi-darwin-\(targetArch).tar.gz"
+        let archKeywords = targetArch == "arm64"
             ? ["arm64", "aarch64", "apple-silicon"]
             : ["x86_64", "amd64", "x64"]
 
@@ -301,12 +304,17 @@ public enum ByeDpiDownloader {
                 continue
             }
             let lower = name.lowercased()
-            let isMac = lower.contains("darwin") || lower.contains("macos") || lower.contains("osx")
-            let isArchive = lower.hasSuffix(".tar.gz") || lower.hasSuffix(".tgz") || lower.hasSuffix(".zip")
-            guard isMac && isArchive else { continue }
-
             let size = (asset["size"] as? NSNumber)?.int64Value ?? 0
             let candidate = ReleaseAsset(tagName: tagName, assetName: name, downloadUrl: url, sizeBytes: size)
+
+            if lower == exactName {
+                return candidate
+            }
+
+            let isByeDpi = lower.contains("ciadpi") || lower.contains("byedpi")
+            let isMac = lower.contains("darwin") || lower.contains("macos") || lower.contains("osx")
+            let isArchive = lower.hasSuffix(".tar.gz") || lower.hasSuffix(".tgz") || lower.hasSuffix(".zip")
+            guard isByeDpi && isMac && isArchive else { continue }
 
             if archKeywords.contains(where: { lower.contains($0) }) {
                 return candidate
@@ -320,7 +328,7 @@ public enum ByeDpiDownloader {
             return fallbackMacAsset
         }
 
-        throw RelayError("В релизе ByeDPI \(tagName) не найден бинарник для macOS (\(arch)). Можно установить через Homebrew или указать путь к ciadpi вручную.")
+        throw RelayError("В релизе \(tagName) не найден бинарник ByeDPI (ciadpi) для macOS (\(targetArch)).")
     }
 
     public static func downloadLatest(
@@ -390,10 +398,43 @@ public enum ByeDpiDownloader {
 }
 
 public enum AmneziaWgDownloader {
-    public static let latestReleaseApiUrl = "https://api.github.com/repos/amnezia-vpn/amneziawg-go/releases/latest"
+    public static let latestReleaseApiUrl = "https://api.github.com/repos/\(AppUpdater.defaultRepository)/releases/latest"
 
     public static var defaultInstallPath: String {
         SettingsStore.binDirectory.appendingPathComponent("amneziawg-go").path
+    }
+
+    public static func selectAsset(from releaseJson: Data, arch: String = BinaryDownloadHelper.currentArch) throws -> ReleaseAsset {
+        guard let root = try JSONSerialization.jsonObject(with: releaseJson) as? [String: Any],
+              let assets = root["assets"] as? [[String: Any]] else {
+            throw RelayError("Некорректный ответ от GitHub API.")
+        }
+
+        let tagName = (root["tag_name"] as? String) ?? "latest"
+        let targetArch = arch.lowercased() == "arm64" ? "arm64" : "amd64"
+        let exactName = "amneziawg-go-darwin-\(targetArch).tar.gz"
+        let archKeywords = targetArch == "arm64" ? ["arm64", "aarch64"] : ["amd64", "x86_64", "x64"]
+
+        for asset in assets {
+            guard let name = asset["name"] as? String,
+                  let url = asset["browser_download_url"] as? String,
+                  url.lowercased().hasPrefix("https://") else { continue }
+            let lower = name.lowercased()
+            let size = (asset["size"] as? NSNumber)?.int64Value ?? 0
+
+            if lower == exactName {
+                return ReleaseAsset(tagName: tagName, assetName: name, downloadUrl: url, sizeBytes: size)
+            }
+
+            let isAwg = lower.contains("amneziawg-go")
+            let isMac = lower.contains("darwin") || lower.contains("macos")
+            let isArchive = lower.hasSuffix(".tar.gz") || lower.hasSuffix(".zip")
+            if isAwg && isMac && isArchive && archKeywords.contains(where: { lower.contains($0) }) {
+                return ReleaseAsset(tagName: tagName, assetName: name, downloadUrl: url, sizeBytes: size)
+            }
+        }
+
+        throw RelayError("В релизе \(tagName) не найден бинарник amneziawg-go для macOS (\(targetArch)).")
     }
 
     public static func downloadLatest(
@@ -407,32 +448,9 @@ public enum AmneziaWgDownloader {
 
         progress(DownloadProgress(stage: "GitHub...", bytesDownloaded: 0, totalBytes: nil))
         let json = try await BinaryDownloadHelper.fetchGitHubLatestRelease(apiUrl: latestReleaseApiUrl)
-        guard let root = try JSONSerialization.jsonObject(with: json) as? [String: Any],
-              let assets = root["assets"] as? [[String: Any]] else {
-            throw RelayError("Не найден готовый релиз amneziawg-go для macOS. Установите через Homebrew: brew install amneziawg-tools")
-        }
-
-        let tagName = (root["tag_name"] as? String) ?? "latest"
-        let arch = BinaryDownloadHelper.currentArch
-        let archKeywords = arch == "arm64" ? ["arm64", "aarch64"] : ["amd64", "x86_64", "x64"]
-
-        var foundAsset: ReleaseAsset?
-        for asset in assets {
-            guard let name = asset["name"] as? String,
-                  let url = asset["browser_download_url"] as? String,
-                  url.lowercased().hasPrefix("https://") else { continue }
-            let lower = name.lowercased()
-            let isMac = lower.contains("darwin") || lower.contains("macos")
-            let isArchive = lower.hasSuffix(".tar.gz") || lower.hasSuffix(".zip")
-            if isMac && isArchive && archKeywords.contains(where: { lower.contains($0) }) {
-                let size = (asset["size"] as? NSNumber)?.int64Value ?? 0
-                foundAsset = ReleaseAsset(tagName: tagName, assetName: name, downloadUrl: url, sizeBytes: size)
-                break
-            }
-        }
-
-        guard let asset = foundAsset, let dlURL = URL(string: asset.downloadUrl) else {
-            throw RelayError("В релизе amneziawg-go \(tagName) нет готового бинарника для macOS (\(arch)). Установите через Homebrew: brew install amneziawg-tools")
+        let asset = try selectAsset(from: json)
+        guard let dlURL = URL(string: asset.downloadUrl) else {
+            throw RelayError("Некорректный URL загрузки amneziawg-go.")
         }
 
         let tempDir = fm.temporaryDirectory.appendingPathComponent("relay-awg-\(UUID().uuidString)", isDirectory: true)

@@ -14,7 +14,7 @@
     <AssemblyName>Relay</AssemblyName>
     <Product>Relay</Product>
     <Title>Relay</Title>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>VpnZapretSwitcher.App</RootNamespace>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
