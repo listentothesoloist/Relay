@@ -13,7 +13,7 @@ final class RelayCoreTests: XCTestCase {
             dst.withUnsafeMutableBufferPointer { dstPtr -> Int in
                 compression_encode_buffer(
                     dstPtr.baseAddress!,
-                    dst.count,
+                    dstPtr.count,
                     srcPtr.baseAddress!,
                     rawBytes.count,
                     nil,
